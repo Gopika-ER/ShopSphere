@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Successful | ShopSphere</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #333;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 30px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .success-icon {
+            width: 75px;
+            height: 75px;
+            margin: auto;
+            border-radius: 50%;
+            background: #d1e7dd;
+            color: #198754;
+            font-size: 50px;
+            line-height: 75px;
+        }
+
+        h1 {
+            color: #198754;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+        }
+
+        .details {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            text-align: left;
+            line-height: 1.8;
+        }
+
+        .products {
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .total {
+            font-size: 20px;
+            font-weight: bold;
+            color: #198754;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 13px 25px;
+            background: #198754;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .btn:hover {
+            background: #146c43;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="success-icon">✓</div>
+
+    <h1>Order Placed Successfully!</h1>
+
+    <p class="subtitle">
+        Thank you for shopping with ShopSphere.
+    </p>
+
+    <div class="details">
+
+        <h2>Order Details</h2>
+
+        <p><strong>Order ID:</strong> #{{ order.id }}</p>
+
+        <p><strong>Full Name:</strong> {{ order.full_name }}</p>
+
+        <p><strong>Phone:</strong> {{ order.phone_number }}</p>
+
+        <p><strong>Address:</strong> {{ order.address }}</p>
+
+        <p><strong>City:</strong> {{ order.city }}</p>
+
+        <p><strong>Pincode:</strong> {{ order.pincode }}</p>
+
+        <p><strong>Order Status:</strong> {{ order.status }}</p>
+
+    </div>
+
+    <div class="products">
+
+        <h2>Ordered Products</h2>
+
+        {% for item in order.items.all %}
+
+            <p>
+                {{ item.product.name|default:"Product unavailable" }}
+                × {{ item.quantity }}
+                — ₹{{ item.subtotal }}
+            </p>
+
+        {% endfor %}
+
+        <hr>
+
+        <p class="total">
+            Total Amount: ₹{{ order.total_amount }}
+        </p>
+
+    </div>
+
+    <a href="{% url 'home' %}" class="btn">
+        Continue Shopping
+    </a>
+
+</div>
+
+</body>
+</html>

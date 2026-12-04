@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Orders | ShopSphere</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #222;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        .order-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .order-header h3 {
+            margin: 0;
+        }
+
+        .order-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .info-box p {
+            margin: 0 0 8px;
+            color: #777;
+            font-size: 13px;
+        }
+
+        .info-box strong {
+            font-size: 16px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 20px;
+            background: #fff3cd;
+            color: #856404;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .total {
+            color: #198754;
+        }
+
+        .empty {
+            text-align: center;
+            background: white;
+            padding: 50px 20px;
+            border-radius: 10px;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 22px;
+            background: #198754;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .btn:hover {
+            background: #146c43;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #198754;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="{% url 'home' %}" class="back-link">
+        ← Back to Home
+    </a>
+
+    <h1>My Orders</h1>
+
+    <p class="subtitle">
+        View your order history and track your purchases.
+    </p>
+
+    {% if orders %}
+
+        {% for order in orders %}
+
+            <div class="order-card">
+
+                <div class="order-header">
+
+                    <h3>Order #{{ order.id }}</h3>
+
+                    <span class="status">
+                        {{ order.status }}
+                    </span>
+
+                </div>
+
+                <div class="order-info">
+
+                    <div class="info-box">
+                        <p>Order Date</p>
+                        <strong>
+                            {{ order.created_at|date:"d M Y" }}
+                        </strong>
+                    </div>
+
+                    <div class="info-box">
+                        <p>Total Amount</p>
+                        <strong class="total">
+                            ₹{{ order.total_amount }}
+                        </strong>
+                    </div>
+
+                    <div class="info-box">
+                        <p>Delivery Name</p>
+                        <strong>
+                            {{ order.full_name }}
+                        </strong>
+                    </div>
+
+                    <div class="info-box">
+                        <p>Order Status</p>
+                        <strong>
+                            {{ order.status }}
+                        </strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+
+            <h2>No Orders Yet!</h2>
+
+            <p>
+                You haven't placed any orders.
+                Start shopping now!
+            </p>
+
+            <a href="{% url 'home' %}" class="btn">
+                Continue Shopping
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

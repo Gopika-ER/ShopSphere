@@ -1,0 +1,140 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ product.name }} | ShopSphere</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <nav class="navbar">
+
+        <h2 class="logo">ShopSphere</h2>
+
+        <div class="nav-links">
+
+            <a href="/">Home</a>
+
+            {% if user.is_authenticated %}
+
+                <a href="{% url 'profile' %}">Profile</a>
+
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit">Logout</button>
+                </form>
+
+            {% else %}
+
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}">Register</a>
+
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+
+    <!-- Product Details -->
+
+    <section class="products">
+
+        <h2>Product Details</h2>
+
+        <!-- Success and Error Messages -->
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <p>{{ message }}</p>
+
+            {% endfor %}
+
+        {% endif %}
+
+
+        <div class="product-card">
+
+            <!-- Product Image -->
+
+            {% if product.image %}
+
+                <img
+                    src="{{ product.image.url }}"
+                    alt="{{ product.name }}"
+                    width="250"
+                >
+
+            {% else %}
+
+                <div class="product-image">🛍️</div>
+
+            {% endif %}
+
+
+            <!-- Product Information -->
+
+            <h3>{{ product.name }}</h3>
+
+            <p>{{ product.description }}</p>
+
+            <h3>Price: ₹{{ product.price }}</h3>
+
+            {% if product.category %}
+
+                <p>Category: {{ product.category.name }}</p>
+
+            {% endif %}
+
+            <p>Available Stock: {{ product.stock }}</p>
+
+
+            <!-- Add to Cart -->
+
+            {% if product.stock > 0 %}
+
+                <form
+                    method="POST"
+                    action="{% url 'add_to_cart' product.id %}"
+                >
+
+                    {% csrf_token %}
+
+                    <button type="submit">
+                        Add to Cart
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <p>Currently Out of Stock</p>
+
+            {% endif %}
+
+
+            <!-- Back to Home -->
+
+            <p>
+                <a href="{% url 'home' %}">
+                    Back to Home
+                </a>
+            </p>
+
+        </div>
+
+    </section>
+
+</body>
+</html>

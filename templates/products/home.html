@@ -1,0 +1,496 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ShopSphere | Online Shopping</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+
+        /* Product Image Fix */
+
+        .product-container {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            width: 100%;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* Search Form */
+
+        .search-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-form button {
+            padding: 10px 15px;
+            cursor: pointer;
+        }
+
+        /* Category Cards */
+
+        .category-container a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .category-card {
+            cursor: pointer;
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            transition: 0.3s;
+        }
+
+        /* Active Category */
+
+        .category-card.active {
+            border: 2px solid #2563eb;
+        }
+
+        /* Product Sorting */
+
+        .sort-form {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .sort-form select {
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Responsive Design */
+
+        @media (max-width: 768px) {
+            .product-container {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 480px) {
+            .product-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <nav class="navbar">
+
+        <h2 class="logo">ShopSphere</h2>
+
+        <!-- Product Search -->
+
+        <form method="GET"
+              action="{% url 'home' %}"
+              class="search-form">
+
+            <input
+                type="text"
+                name="q"
+                class="search"
+                placeholder="Search products..."
+                value="{{ search_query }}"
+            >
+
+            <!-- Preserve Selected Category -->
+
+            {% if selected_category %}
+
+                <input
+                    type="hidden"
+                    name="category"
+                    value="{{ selected_category }}"
+                >
+
+            {% endif %}
+
+            <!-- Preserve Sorting Option -->
+
+            {% if sort_by %}
+
+                <input
+                    type="hidden"
+                    name="sort"
+                    value="{{ sort_by }}"
+                >
+
+            {% endif %}
+
+            <button type="submit">Search</button>
+
+        </form>
+
+
+        <!-- Navigation Links -->
+
+        <div class="nav-links">
+
+            <a href="{% url 'home' %}">Home</a>
+
+            <a href="{% url 'home' %}#products">Products</a>
+
+            {% if user.is_authenticated %}
+
+                <!-- Cart -->
+
+                <a href="{% url 'cart_detail' %}">
+                    Cart 🛒
+                </a>
+
+                <!-- My Orders -->
+
+                <a href="{% url 'my_orders' %}">
+                    My Orders
+                </a>
+
+                <!-- Profile -->
+
+                <a href="{% url 'profile' %}">
+                    Profile
+                </a>
+
+                <!-- Logout -->
+
+                <form method="POST" action="{% url 'logout' %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit">
+                        Logout
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <!-- Login -->
+
+                <a href="{% url 'login' %}">
+                    Login
+                </a>
+
+                <!-- Register -->
+
+                <a href="{% url 'register' %}">
+                    Register
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+
+    <!-- Hero Section -->
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <h1>Discover Your Favourite Products</h1>
+
+            <p>
+                Shop smarter, live better.
+                Find everything you need in one place.
+            </p>
+
+            <button
+                type="button"
+                onclick="document.getElementById('products').scrollIntoView({behavior: 'smooth'})">
+
+                Shop Now
+
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- Dynamic Categories -->
+
+    <section class="categories">
+
+        <h2>Shop By Categories</h2>
+
+        <div class="category-container">
+
+            <!-- All Categories -->
+
+            <a href="{% url 'home' %}">
+
+                <div class="category-card {% if not selected_category %}active{% endif %}">
+
+                    <h3>All Categories</h3>
+
+                </div>
+
+            </a>
+
+
+            <!-- Categories from Database -->
+
+            {% for category in categories %}
+
+                <a href="?category={{ category.slug }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}">
+
+                    <div class="category-card {% if selected_category == category.slug %}active{% endif %}">
+
+                        <h3>{{ category.name }}</h3>
+
+                    </div>
+
+                </a>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- Products from Database -->
+
+    <section class="products" id="products">
+
+        <h2>Our Products</h2>
+
+
+        <!-- Search Result Message -->
+
+        {% if search_query %}
+
+            <p>
+                Search results for:
+                <strong>{{ search_query }}</strong>
+            </p>
+
+        {% endif %}
+
+
+        <!-- Selected Category Message -->
+
+        {% if selected_category %}
+
+            <p>
+                Selected Category:
+                <strong>{{ selected_category }}</strong>
+            </p>
+
+        {% endif %}
+
+
+        <!-- Product Sorting -->
+
+        <form method="GET"
+              action="{% url 'home' %}"
+              class="sort-form">
+
+            <!-- Preserve Search -->
+
+            {% if search_query %}
+
+                <input
+                    type="hidden"
+                    name="q"
+                    value="{{ search_query }}"
+                >
+
+            {% endif %}
+
+
+            <!-- Preserve Category -->
+
+            {% if selected_category %}
+
+                <input
+                    type="hidden"
+                    name="category"
+                    value="{{ selected_category }}"
+                >
+
+            {% endif %}
+
+
+            <label for="sort">
+                Sort Products:
+            </label>
+
+
+            <select
+                name="sort"
+                id="sort"
+                onchange="this.form.submit()">
+
+                <option value="" {% if not sort_by %}selected{% endif %}>
+                    Default
+                </option>
+
+                <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>
+                    Price: Low to High
+                </option>
+
+                <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>
+                    Price: High to Low
+                </option>
+
+                <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>
+                    Newest First
+                </option>
+
+            </select>
+
+        </form>
+
+
+        <!-- Product Cards -->
+
+        <div class="product-container">
+
+            {% for product in products %}
+
+                <div class="product-card">
+
+                    <!-- Product Image -->
+
+                    <div class="product-image">
+
+                        {% if product.image %}
+
+                            <img
+                                src="{{ product.image.url }}"
+                                alt="{{ product.name }}"
+                                loading="lazy"
+                            >
+
+                        {% else %}
+
+                            <span>🛍️</span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Product Name -->
+
+                    <h3>
+
+                        <a href="{% url 'product_detail' product.id %}">
+
+                            {{ product.name }}
+
+                        </a>
+
+                    </h3>
+
+
+                    <!-- Product Price -->
+
+                    <p>
+                        ₹{{ product.price }}
+                    </p>
+
+
+                    <!-- Product Category -->
+
+                    {% if product.category %}
+
+                        <p>
+                            Category: {{ product.category.name }}
+                        </p>
+
+                    {% endif %}
+
+
+                    <!-- Product Stock -->
+
+                    <p>
+                        Stock: {{ product.stock }}
+                    </p>
+
+
+                    <!-- Product Details Button -->
+
+                    <a href="{% url 'product_detail' product.id %}">
+
+                        <button type="button">
+                            View Details
+                        </button>
+
+                    </a>
+
+                </div>
+
+
+            {% empty %}
+
+                <p>No products found.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- Footer -->
+
+    <footer>
+
+        <p>
+            © 2026 ShopSphere. All Rights Reserved.
+        </p>
+
+    </footer>
+
+</body>
+
+</html>

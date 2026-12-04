@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} | ShopSphere</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #333;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+        }
+
+        h1 { margin-top: 0; }
+
+        label {
+            display: block;
+            margin: 17px 0 7px;
+            font-weight: bold;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button, .back {
+            display: inline-block;
+            padding: 12px 18px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 5px;
+            background: #198754;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .back { background: #64748b; }
+
+        .message {
+            background: #f8d7da;
+            color: #842029;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>{{ page_title }}</h1>
+
+    <p>Enter the product information below.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+
+        {% csrf_token %}
+
+        <label>Product Name</label>
+        <input
+            type="text"
+            name="name"
+            value="{{ product.name|default:'' }}"
+            placeholder="Enter product name"
+            required
+        >
+
+        <label>Description</label>
+        <textarea
+            name="description"
+            placeholder="Enter product description"
+            required
+        >{{ product.description|default:'' }}</textarea>
+
+        <label>Price (₹)</label>
+        <input
+            type="number"
+            name="price"
+            step="0.01"
+            min="0.01"
+            value="{{ product.price|default:'' }}"
+            required
+        >
+
+        <label>Stock Quantity</label>
+        <input
+            type="number"
+            name="stock"
+            min="0"
+            value="{{ product.stock|default:'0' }}"
+            required
+        >
+
+        <label>Category</label>
+        <select name="category">
+            <option value="">Select Category</option>
+
+            {% for category in categories %}
+                <option
+                    value="{{ category.id }}"
+                    {% if product and product.category_id == category.id %}selected{% endif %}
+                >
+                    {{ category.name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Product Image</label>
+        <input type="file" name="image" accept="image/*">
+
+        {% if product and product.image %}
+            <p>Current image:</p>
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" width="100">
+        {% endif %}
+
+        <br>
+
+        <button type="submit">
+            Save Product
+        </button>
+
+        <a href="{% url 'manage_products' %}" class="back">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>
